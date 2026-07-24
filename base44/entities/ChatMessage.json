@@ -1,0 +1,19 @@
+{
+  "name": "ChatMessage",
+  "type": "object",
+  "properties": {
+    "group_id": {
+      "type": "string",
+      "description": "The StudyGroup this message belongs to"
+    },
+    "sender_id": {
+      "type": "string",
+      "description": "The student who sent this message"
+    },
+    "text": {
+      "type": "string",
+      "description": "Message content"
+    }
+  },
+  "required": ["group_id", "sender_id", "text"]
+}

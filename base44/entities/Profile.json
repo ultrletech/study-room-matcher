@@ -1,0 +1,36 @@
+{
+  "name": "Profile",
+  "type": "object",
+  "properties": {
+    "student_id": {
+      "type": "string",
+      "description": "The ID of the user this profile belongs to"
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Name shown to other students"
+    },
+    "course": {
+      "type": "string",
+      "description": "Field of study, e.g. Computer Science"
+    },
+    "year": {
+      "type": "string",
+      "description": "Year or level of study, e.g. Level 200"
+    },
+    "bio": {
+      "type": "string",
+      "description": "Short personal bio"
+    },
+    "study_style": {
+      "type": "string",
+      "enum": ["Quiet & focused", "Discussion-heavy", "Flexible"],
+      "description": "Preferred study style"
+    },
+    "avatar_emoji": {
+      "type": "string",
+      "description": "Emoji used as a simple avatar"
+    }
+  },
+  "required": ["student_id", "display_name"]
+}

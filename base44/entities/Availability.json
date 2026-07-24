@@ -1,0 +1,25 @@
+{
+  "name": "Availability",
+  "type": "object",
+  "properties": {
+    "student_id": {
+      "type": "string",
+      "description": "The ID of the student who owns this slot"
+    },
+    "day": {
+      "type": "string",
+      "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "description": "Day of the week"
+    },
+    "slot": {
+      "type": "string",
+      "enum": ["8-10am", "10-12pm", "12-2pm", "2-4pm", "4-6pm", "6-8pm"],
+      "description": "Fixed time window"
+    },
+    "matched_group_id": {
+      "type": "string",
+      "description": "ID of the StudyGroup this slot has been matched into, if any"
+    }
+  },
+  "required": ["student_id", "day", "slot"]
+}

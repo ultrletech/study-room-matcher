@@ -1,0 +1,27 @@
+{
+  "name": "Message",
+  "type": "object",
+  "properties": {
+    "group_id": {
+      "type": "string",
+      "description": "The StudyGroup this message belongs to"
+    },
+    "sender_id": {
+      "type": "string",
+      "description": "The user ID of the sender"
+    },
+    "sender_name": {
+      "type": "string",
+      "description": "Display name of the sender at time of sending"
+    },
+    "sender_emoji": {
+      "type": "string",
+      "description": "Avatar emoji of the sender at time of sending"
+    },
+    "text": {
+      "type": "string",
+      "description": "Message content"
+    }
+  },
+  "required": ["group_id", "sender_id", "text"]
+}
