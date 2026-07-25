@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Trash2, Users, Sparkles, MessageCircle } from "lucide-react";
 import logo from "@/assets/logo.png";
 import GroupChat from "@/pages/GroupChat";
+import confetti from "canvas-confetti";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const SLOTS = ["8-10am", "10-12pm", "12-2pm", "2-4pm", "4-6pm", "6-8pm"];
@@ -11,12 +12,13 @@ const SLOTS = ["8-10am", "10-12pm", "12-2pm", "2-4pm", "4-6pm", "6-8pm"];
 export default function Dashboard({ user, profile, onEditProfile }) {
   const [mySlots, setMySlots] = useState([]);
   const [myGroups, setMyGroups] = useState([]);
-  const [groupProfiles, setGroupProfiles] = useState({}); // groupId -> [profiles]
+  const [groupProfiles, setGroupProfiles] = useState({});
   const [selectedDay, setSelectedDay] = useState(DAYS[0]);
   const [selectedSlot, setSelectedSlot] = useState(SLOTS[0]);
   const [loading, setLoading] = useState(true);
   const [matching, setMatching] = useState(false);
   const [openChatGroup, setOpenChatGroup] = useState(null);
+  const [celebrationGroup, setCelebrationGroup] = useState(null);
 
   const loadData = async () => {
     const slots = await base44.entities.Availability.filter({ student_id: user.id });
@@ -26,7 +28,6 @@ export default function Dashboard({ user, profile, onEditProfile }) {
     const mine = allGroups.filter((g) => g.member_ids?.includes(user.id));
     setMyGroups(mine);
 
-    // For each group, fetch the profiles of all members
     const allProfiles = await base44.entities.Profile.list();
     const profilesByGroup = {};
     for (const group of mine) {
@@ -65,9 +66,25 @@ export default function Dashboard({ user, profile, onEditProfile }) {
 
   const runMatching = async () => {
     setMatching(true);
+    const previousGroupIds = new Set(myGroups.map((g) => g.id));
     try {
       await base44.functions.invoke("match-groups", {});
+
+      const allGroups = await base44.entities.StudyGroup.list();
+      const mine = allGroups.filter((g) => g.member_ids?.includes(user.id));
+      const newlyFormed = mine.find((g) => !previousGroupIds.has(g.id));
+
       await loadData();
+
+      if (newlyFormed) {
+        setCelebrationGroup(newlyFormed);
+        confetti({
+          particleCount: 120,
+          spread: 90,
+          origin: { y: 0.6 },
+          colors: ["#FF7A59", "#16324F", "#ffffff"],
+        });
+      }
     } finally {
       setMatching(false);
     }
@@ -230,6 +247,25 @@ export default function Dashboard({ user, profile, onEditProfile }) {
           )}
         </div>
       </div>
+
+      {/* Celebration modal */}
+      {celebrationGroup && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center px-6 z-50">
+          <div className="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-xl">
+            <div className="text-5xl mb-3">🎉</div>
+            <h2 className="text-xl font-bold text-slate-900 mb-1">You've been matched!</h2>
+            <p className="text-slate-500 text-sm mb-6">
+              New study group for {celebrationGroup.day} · {celebrationGroup.slot}
+            </p>
+            <Button
+              onClick={() => setCelebrationGroup(null)}
+              className="w-full h-11 rounded-xl"
+            >
+              Let's go!
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
