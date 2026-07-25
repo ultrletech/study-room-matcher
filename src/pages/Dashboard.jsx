@@ -8,6 +8,16 @@ import confetti from "canvas-confetti";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const SLOTS = ["8-10am", "10-12pm", "12-2pm", "2-4pm", "4-6pm", "6-8pm"];
+function getNextDateForDay(dayName) {
+  const dayIndex = DAYS.indexOf(dayName);
+  const today = new Date();
+  const todayIndex = (today.getDay() + 6) % 7;
+  let diff = dayIndex - todayIndex;
+  if (diff < 0) diff += 7;
+  const target = new Date(today);
+  target.setDate(today.getDate() + diff);
+  return target.toISOString().split("T")[0];
+}
 
 export default function Dashboard({ user, profile, onEditProfile }) {
   const [mySlots, setMySlots] = useState([]);
@@ -54,6 +64,7 @@ export default function Dashboard({ user, profile, onEditProfile }) {
     await base44.entities.Availability.create({
       student_id: user.id,
       day: selectedDay,
+      date: getNextDateForDay(selectedDay),
       slot: selectedSlot,
     });
     loadData();

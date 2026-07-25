@@ -11,6 +11,10 @@
       "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
       "description": "Day of the week"
     },
+     "date": {
+      "type": "string",
+      "description": "The actual upcoming calendar date for this day, in YYYY-MM-DD format"
+     },
     "slot": {
       "type": "string",
       "enum": ["8-10am", "10-12pm", "12-2pm", "2-4pm", "4-6pm", "6-8pm"],

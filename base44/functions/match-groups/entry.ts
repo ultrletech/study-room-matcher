@@ -13,10 +13,10 @@ Deno.serve(async (req) => {
       matched_group_id: null,
     });
 
-    // 2. Group those slots by "day + slot" (e.g. "Monday|2-4pm").
+    // 2. Group those slots by "date + slot" (e.g. "2026-07-27|2-4pm").
     const buckets: Record<string, typeof unmatchedSlots> = {};
     for (const slot of unmatchedSlots) {
-      const key = `${slot.day}|${slot.slot}`;
+      const key = `${slot.date}|${slot.slot}`;
       if (!buckets[key]) buckets[key] = [];
       buckets[key].push(slot);
     }
@@ -28,13 +28,15 @@ Deno.serve(async (req) => {
       const slotsInBucket = buckets[key];
       if (slotsInBucket.length < 2) continue; // need at least 2 people to form a group
 
-      const [day, slot] = key.split("|");
+      const [date, slot] = key.split("|");
       const memberIds = slotsInBucket.map((s) => s.student_id);
+      const day = slotsInBucket[0].day; // all slots in this bucket share the same day
 
       // Create the group.
       const newGroup = await db.StudyGroup.create({
         member_ids: memberIds,
         day,
+        date,
         slot,
         status: "active",
       });
