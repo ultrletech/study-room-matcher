@@ -8,6 +8,35 @@ import confetti from "canvas-confetti";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const SLOTS = ["8-10am", "10-12pm", "12-2pm", "2-4pm", "4-6pm", "6-8pm"];
+
+function buildCalendarLinks(group) {
+  if (!group.date) return { googleUrl: null };
+
+  const slotToHours = {
+    "8-10am": [8, 10],
+    "10-12pm": [10, 12],
+    "12-2pm": [12, 14],
+    "2-4pm": [14, 16],
+    "4-6pm": [16, 18],
+    "6-8pm": [18, 20],
+  };
+  const [startHour, endHour] = slotToHours[group.slot] || [9, 10];
+
+  const start = new Date(`${group.date}T00:00:00`);
+  start.setHours(startHour, 0, 0);
+  const end = new Date(`${group.date}T00:00:00`);
+  end.setHours(endHour, 0, 0);
+
+  const formatForUrl = (d) =>
+    d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+  const title = encodeURIComponent("Study Room Matcher Session");
+  const details = encodeURIComponent("Study group session via Study Room Matcher");
+  const googleUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${formatForUrl(start)}/${formatForUrl(end)}&details=${details}`;
+
+  return { googleUrl };
+}
+
 function getNextDateForDay(dayName) {
   const dayIndex = DAYS.indexOf(dayName);
   const today = new Date();
@@ -136,7 +165,6 @@ export default function Dashboard({ user, profile, onEditProfile }) {
           </div>
         </div>
 
-        {/* Add availability */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-8">
           <h2 className="font-semibold text-slate-900 mb-4">When are you free?</h2>
           <form onSubmit={addSlot} className="flex gap-3 flex-wrap">
@@ -164,7 +192,6 @@ export default function Dashboard({ user, profile, onEditProfile }) {
           </form>
         </div>
 
-        {/* My slots */}
         <div className="mb-8">
           <h2 className="font-semibold text-slate-900 mb-3">Your availability</h2>
           {loading ? (
@@ -196,7 +223,6 @@ export default function Dashboard({ user, profile, onEditProfile }) {
           )}
         </div>
 
-        {/* Trigger matching */}
         <Button
           onClick={runMatching}
           disabled={matching}
@@ -206,7 +232,6 @@ export default function Dashboard({ user, profile, onEditProfile }) {
           {matching ? "Finding matches..." : "Find my study group"}
         </Button>
 
-        {/* My groups */}
         <div>
           <h2 className="font-semibold text-slate-900 mb-3">Your study groups</h2>
           {myGroups.length === 0 ? (
@@ -222,15 +247,27 @@ export default function Dashboard({ user, profile, onEditProfile }) {
                     <div className="flex items-center gap-2">
                       <Users className="w-4 h-4 text-accent" />
                       <span className="font-medium text-slate-800">
-                        {group.day} · {group.slot}
+                        {group.day}, {group.date} · {group.slot}
                       </span>
                     </div>
-                    <button
-                      onClick={() => setOpenChatGroup(group)}
-                      className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" /> Chat
-                    </button>
+                    <div className="flex items-center gap-3">
+                      {buildCalendarLinks(group).googleUrl && (
+                        
+                          <a href={buildCalendarLinks(group).googleUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-medium text-slate-500 hover:text-slate-700"
+                        >
+                          Add to Calendar
+                        </a>
+                      )}
+                      <button
+                        onClick={() => setOpenChatGroup(group)}
+                        className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" /> Chat
+                      </button>
+                    </div>
                   </div>
                   <div className="space-y-2">
                     {(groupProfiles[group.id] || []).map((p) => (
@@ -259,7 +296,6 @@ export default function Dashboard({ user, profile, onEditProfile }) {
         </div>
       </div>
 
-      {/* Celebration modal */}
       {celebrationGroup && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center px-6 z-50">
           <div className="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-xl">
