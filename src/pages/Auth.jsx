@@ -61,8 +61,8 @@ export default function AuthPage({ onLoginSuccess }) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-orange-50/30 px-6">
-      <div className="w-full max-w-sm">
+    <div className="min-h-screen flex items-center justify-center bg-background brand-motif px-6">
+      <div className="w-full max-w-sm relative z-10">
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-2">
             <img src={logo} alt="Study Room Matcher" className="w-9 h-9 rounded-full" />

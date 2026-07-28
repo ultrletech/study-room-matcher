@@ -59,7 +59,7 @@ export default function ProfileSetup({ user, existingProfile, onComplete, onCanc
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-orange-50/30 px-6 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-background px-6 py-12">
       <div className="w-full max-w-md">
         <h1 className="text-2xl font-bold text-slate-900 text-center mb-1">
           {isEditing ? "Edit your profile" : "Set up your profile"}

@@ -165,8 +165,8 @@ export default function Dashboard({ user, profile, onEditProfile }) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-orange-50/30">
-      <div className="max-w-2xl mx-auto px-6 py-12">
+    <div className="min-h-screen bg-background brand-motif">
+      <div className="max-w-2xl mx-auto px-6 py-12 relative z-10">
         <div className="flex items-center justify-between mb-10">
           <div className="flex items-center gap-2">
             <img src={logo} alt="Study Room Matcher" className="w-8 h-8" />

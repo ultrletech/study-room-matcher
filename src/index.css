@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 210 56% 15%;
+    --background: 30 33% 97%;
+    --foreground: 210 56% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 210 56% 15%;
+    --card-foreground: 210 56% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 210 56% 15%;
-    --primary: 210 56% 20%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 12 40% 96%;
-    --secondary-foreground: 210 56% 20%;
-    --muted: 210 20% 96%;
-    --muted-foreground: 210 15% 45%;
+    --popover-foreground: 210 56% 12%;
+    --primary: 210 56% 18%;
+    --primary-foreground: 30 33% 97%;
+    --secondary: 16 60% 95%;
+    --secondary-foreground: 210 56% 18%;
+    --muted: 30 20% 93%;
+    --muted-foreground: 210 15% 42%;
     --accent: 12 100% 67%;
-    --accent-foreground: 210 56% 15%;
+    --accent-foreground: 210 56% 12%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 210 20% 90%;
-    --input: 210 20% 90%;
+    --border: 30 15% 88%;
+    --input: 30 15% 88%;
     --ring: 12 100% 67%;
-    --radius: 0.75rem;
+    --radius: 1rem;
   }
 }
 
@@ -32,15 +32,40 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-foreground antialiased font-sans;
+  }
+  h1, h2, h3 {
+    @apply font-display;
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground antialiased;
-  }
+/* Signature motif: soft overlapping-circle accent, echoing the logo.
+   Usage: add class "brand-motif" to any relative-positioned container. */
+.brand-motif {
+  position: relative;
+  overflow: hidden;
+}
+.brand-motif::before,
+.brand-motif::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(40px);
+  opacity: 0.15;
+  z-index: 0;
+  pointer-events: none;
+}
+.brand-motif::before {
+  width: 220px;
+  height: 220px;
+  background: hsl(12 100% 67%);
+  top: -60px;
+  right: -60px;
+}
+.brand-motif::after {
+  width: 180px;
+  height: 180px;
+  background: hsl(210 56% 20%);
+  bottom: -50px;
+  left: -50px;
 }
