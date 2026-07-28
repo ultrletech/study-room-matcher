@@ -61,11 +61,17 @@ export default function Dashboard({ user, profile, onEditProfile }) {
 
   const loadData = async () => {
     const slots = await base44.entities.Availability.filter({ student_id: user.id });
-    setMySlots(slots);
 
     const allGroups = await base44.entities.StudyGroup.list();
-    const mine = allGroups.filter((g) => g.member_ids?.includes(user.id));
+    const mine = allGroups.filter((g) => g.member_ids?.includes(user.id) && g.status === "active");
     setMyGroups(mine);
+
+    const activeGroupIds = new Set(mine.map((g) => g.id));
+    const slotsWithCorrectMatchStatus = slots.map((s) => ({
+      ...s,
+      matched_group_id: activeGroupIds.has(s.matched_group_id) ? s.matched_group_id : null,
+    }));
+    setMySlots(slotsWithCorrectMatchStatus);
 
     const allProfiles = await base44.entities.Profile.list();
     const profilesByGroup = {};
@@ -104,6 +110,23 @@ export default function Dashboard({ user, profile, onEditProfile }) {
     loadData();
   };
 
+  const leaveGroup = async (group) => {
+    const updatedMembers = group.member_ids.filter((id) => id !== user.id);
+
+    if (updatedMembers.length < 2) {
+      await base44.entities.StudyGroup.update(group.id, {
+        member_ids: updatedMembers,
+        status: "disbanded",
+      });
+    } else {
+      await base44.entities.StudyGroup.update(group.id, {
+        member_ids: updatedMembers,
+      });
+    }
+
+    loadData();
+  };
+
   const runMatching = async () => {
     setMatching(true);
     const previousGroupIds = new Set(myGroups.map((g) => g.id));
@@ -111,7 +134,7 @@ export default function Dashboard({ user, profile, onEditProfile }) {
       await base44.functions.invoke("match-groups", {});
 
       const allGroups = await base44.entities.StudyGroup.list();
-      const mine = allGroups.filter((g) => g.member_ids?.includes(user.id));
+      const mine = allGroups.filter((g) => g.member_ids?.includes(user.id) && g.status === "active");
       const newlyFormed = mine.find((g) => !previousGroupIds.has(g.id));
 
       await loadData();
@@ -288,8 +311,18 @@ export default function Dashboard({ user, profile, onEditProfile }) {
                         </div>
                       </div>
                     ))}
+                    </div>
+                    <button
+                      onClick={() => {
+                        if (window.confirm("Leave this study group?")) {
+                          leaveGroup(group)
+                        }
+                      }}
+                      className="text-xs text-slate-400 hover:text-red-500"
+                      >
+                        Leave group
+                      </button> 
                   </div>
-                </div>
               ))}
             </div>
           )}
